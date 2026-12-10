@@ -38,6 +38,9 @@ export class AudioEngine {
    * @returns {AudioContext | null}
    */
   ensureContext() {
+    if (typeof window === "undefined") {
+      return null;
+    }
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
       return null;
@@ -67,6 +70,7 @@ export class AudioEngine {
    * Attach one-time global interaction listeners to unlock Web Audio early.
    */
   bindUnlockOnInteraction() {
+    if (typeof window === "undefined") return;
     const unlock = () => {
       const ctx = this.ensureContext();
       if (ctx && ctx.state === "running") {
