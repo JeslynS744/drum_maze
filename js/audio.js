@@ -1,3 +1,5 @@
+import { DIRECTION_ARROWS, VALID_DIRECTIONS } from "./constants.js";
+
 const STORAGE_KEY = "drumMaze.settings.v1";
 
 export const DEFAULT_AUDIO_SETTINGS = Object.freeze({
@@ -7,13 +9,11 @@ export const DEFAULT_AUDIO_SETTINGS = Object.freeze({
 });
 
 export const DIRECTION_CUES = Object.freeze({
-  up: { direction: "up", arrow: "↑", label: "UP • 1 Low Bass" },
-  down: { direction: "down", arrow: "↓", label: "DOWN • 1 Sharp Snare" },
-  left: { direction: "left", arrow: "←", label: "LEFT • 2 Quick Low" },
-  right: { direction: "right", arrow: "→", label: "RIGHT • 2 Quick Sharp" },
+  up: { direction: "up", arrow: DIRECTION_ARROWS.up, label: "UP • 1 Low Bass" },
+  down: { direction: "down", arrow: DIRECTION_ARROWS.down, label: "DOWN • 1 Sharp Snare" },
+  left: { direction: "left", arrow: DIRECTION_ARROWS.left, label: "LEFT • 2 Quick Low" },
+  right: { direction: "right", arrow: DIRECTION_ARROWS.right, label: "RIGHT • 2 Quick Sharp" },
 });
-
-const VALID_DIRECTIONS = ["up", "down", "left", "right"];
 
 /**
  * Web Audio API engine for synthesizing directional drum cues and sound effects,

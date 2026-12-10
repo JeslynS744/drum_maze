@@ -1,20 +1,7 @@
 import { CELL_TYPES, Maze, ObstacleSystem } from "./maze.js";
 import { Player } from "./player.js";
+import { DIRECTION_ARROWS, DIRECTION_DELTAS } from "./constants.js";
 import { completeLevel, getLevelById, isLevelUnlocked } from "./levels.js";
-
-const DIRECTION_DELTAS = {
-  up: { dx: 0, dy: -1 },
-  down: { dx: 0, dy: 1 },
-  left: { dx: -1, dy: 0 },
-  right: { dx: 1, dy: 0 },
-};
-
-const DIRECTION_ARROWS = {
-  up: "↑",
-  down: "↓",
-  left: "←",
-  right: "→",
-};
 
 const RECOVERY_DURATION_MS = 850;
 
