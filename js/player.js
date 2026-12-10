@@ -76,13 +76,16 @@ export class Player {
   }
 
   /**
-   * Advance smooth movement and bump animations.
+   * Advance smooth cubic ease-out cell transition and bump feedback decay.
+   * Guards against zero or negative moveDuration values.
    * @param {number} [now=performance.now()]
    */
   update(now = performance.now()) {
+    const safeNow = Number.isFinite(now) ? now : performance.now();
     if (this.isMoving) {
-      const elapsed = Math.max(0, now - this.moveStartTime);
-      const t = Math.min(1, elapsed / this.moveDuration);
+      const duration = Math.max(1, Number(this.moveDuration) || DEFAULT_MOVE_DURATION_MS);
+      const elapsed = Math.max(0, safeNow - this.moveStartTime);
+      const t = Math.min(1, elapsed / duration);
       const eased = 1 - Math.pow(1 - t, 3);
 
       this.renderX = this.fromX + (this.x - this.fromX) * eased;
@@ -100,7 +103,7 @@ export class Player {
       this.renderY = this.y;
     }
 
-    if (this.bumpDir && now - this.bumpStartTime >= BUMP_DURATION_MS) {
+    if (this.bumpDir && safeNow - this.bumpStartTime >= BUMP_DURATION_MS) {
       this.bumpDir = null;
     }
   }
