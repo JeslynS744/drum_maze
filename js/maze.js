@@ -283,28 +283,37 @@ export class ObstacleSystem {
   }
 
   /**
-   * Re-anchor blocker step timers after resuming from pause.
+   * Re-anchor blocker step timers after resuming from pause without snapping mid-cell renders.
    * @param {number} [now=performance.now()]
    */
   syncTimers(now = performance.now()) {
     this.blockers.forEach((b) => {
+      b.fromX = b.x;
+      b.fromY = b.y;
+      b.renderX = b.x;
+      b.renderY = b.y;
       b.lastStepTime = now;
     });
   }
 
   /**
    * Advance all blockers smoothly and step along predefined walkable patrol lanes.
-   * Prevents blockers from entering walls.
+   * Prevents blockers from entering walls and guards against large elapsed-time jumps after tab switches.
    * @param {number} now
    * @param {Maze} maze
    * @returns {boolean} True if any blocker changed grid cell this frame
    */
   update(now, maze) {
     let stepped = false;
+    const safeNow = Number.isFinite(now) ? now : performance.now();
 
     for (const blocker of this.blockers) {
-      const stepElapsed = Math.max(0, now - blocker.lastStepTime);
-      const t = Math.min(1, stepElapsed / blocker.moveDurationMs);
+      if (safeNow < blocker.lastStepTime) {
+        blocker.lastStepTime = safeNow;
+      }
+      const stepElapsed = safeNow - blocker.lastStepTime;
+      const moveDuration = Math.max(1, blocker.moveDurationMs);
+      const t = Math.min(1, stepElapsed / moveDuration);
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
       blocker.renderX = blocker.fromX + (blocker.x - blocker.fromX) * eased;
@@ -328,15 +337,21 @@ export class ObstacleSystem {
           nextY = blocker.y + blocker.dy;
         }
 
-        // Extra guard: only step if destination cell is walkable
-        if (maze.isWalkable(nextY, nextX)) {
+        // Extra guard: only step if destination cell is walkable and within patrol range
+        if (
+          nextX >= blocker.minX &&
+          nextX <= blocker.maxX &&
+          nextY >= blocker.minY &&
+          nextY <= blocker.maxY &&
+          maze.isWalkable(nextY, nextX)
+        ) {
           blocker.fromX = blocker.x;
           blocker.fromY = blocker.y;
           blocker.x = nextX;
           blocker.y = nextY;
           stepped = true;
         }
-        blocker.lastStepTime = now;
+        blocker.lastStepTime = safeNow;
       }
     }
 
