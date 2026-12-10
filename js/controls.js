@@ -63,8 +63,22 @@ export class ControlsManager {
   }
 
   #handleKeyDown(event) {
+    const target = event.target;
+    if (
+      target &&
+      typeof target.closest === "function" &&
+      target.closest("input, textarea, select, [contenteditable='true']")
+    ) {
+      return;
+    }
+
     const action = KEY_ACTION_MAP[event.code];
     if (!action) return;
+
+    // Let focused buttons handle Space activation natively without hijacking the beat shortcut
+    if (event.code === "Space" && target && target.tagName === "BUTTON") {
+      return;
+    }
 
     // Avoid scrolling the viewport when using arrow keys or Space
     event.preventDefault();
