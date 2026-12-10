@@ -85,12 +85,14 @@ input {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--coral-main);
   outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(255, 149, 102, 0.24);
 }
 
 /* App Shell */
@@ -2071,7 +2073,11 @@ input:focus-visible {
     animation: none;
   }
 
-  .screen.is-active {
+  .screen.is-active,
+  .screen.is-leaving,
+  .pause-card,
+  .hud-score-box.is-score-pop {
     animation: none;
+    transition: none;
   }
 }
