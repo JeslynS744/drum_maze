@@ -62,9 +62,11 @@ export class NavigationManager {
     if (this.transitionTimer) {
       window.clearTimeout(this.transitionTimer);
       this.transitionTimer = null;
+      this.screens.forEach((el) => el.classList.remove("is-leaving"));
     }
 
     const prefersReducedMotion =
+      typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
