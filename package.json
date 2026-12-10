@@ -1,0 +1,10 @@
+{
+  "name": "drum-maze",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drum Maze — 2D rhythm maze game with Web Audio directional drum cues.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
