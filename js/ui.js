@@ -73,6 +73,7 @@ export class UIManager {
     this.rafId = null;
     this.canvasWidth = 0;
     this.canvasHeight = 0;
+    this.canvasDpr = 1;
     this.cueTimers = new Map();
     this.feedbackTimer = null;
     this.noticeTimer = null;
@@ -402,11 +403,25 @@ export class UIManager {
     if (rect.width === 0 || rect.height === 0) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const scaledWidth = Math.floor(rect.width * dpr);
+    const scaledHeight = Math.floor(rect.height * dpr);
+
+    if (
+      this.canvas.width === scaledWidth &&
+      this.canvas.height === scaledHeight &&
+      this.canvasDpr === dpr &&
+      this.canvasWidth === rect.width &&
+      this.canvasHeight === rect.height
+    ) {
+      return;
+    }
+
     this.canvasWidth = rect.width;
     this.canvasHeight = rect.height;
+    this.canvasDpr = dpr;
 
-    this.canvas.width = Math.floor(rect.width * dpr);
-    this.canvas.height = Math.floor(rect.height * dpr);
+    this.canvas.width = scaledWidth;
+    this.canvas.height = scaledHeight;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
