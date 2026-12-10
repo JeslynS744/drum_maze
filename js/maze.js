@@ -172,8 +172,9 @@ export class Maze {
 
     const startCell = { row: fromRow, col: fromCol };
     const key = (r, c) => `${r},${c}`;
-    const queue = [[startCell]];
-    const visited = new Set([key(startCell.row, startCell.col)]);
+    const queue = [startCell];
+    const parent = new Map([[key(startCell.row, startCell.col), null]]);
+    const cellMap = new Map([[key(startCell.row, startCell.col), startCell]]);
     const dirs = [
       [-1, 0],
       [1, 0],
@@ -181,12 +182,19 @@ export class Maze {
       [0, 1],
     ];
 
-    while (queue.length > 0) {
-      const path = queue.shift();
-      const curr = path[path.length - 1];
+    let head = 0;
+    while (head < queue.length) {
+      const curr = queue[head++];
+      const currKey = key(curr.row, curr.col);
 
       if (curr.row === this.exit.row && curr.col === this.exit.col) {
-        return path;
+        const path = [];
+        let traceKey = currKey;
+        while (traceKey !== null) {
+          path.push(cellMap.get(traceKey));
+          traceKey = parent.get(traceKey) ?? null;
+        }
+        return path.reverse();
       }
 
       for (const [dr, dc] of dirs) {
@@ -194,9 +202,11 @@ export class Maze {
         const nc = curr.col + dc;
         const nextKey = key(nr, nc);
         const blockedByDynamic = isBlocked ? isBlocked(nc, nr) : false;
-        if (!visited.has(nextKey) && this.isWalkable(nr, nc) && !blockedByDynamic) {
-          visited.add(nextKey);
-          queue.push([...path, { row: nr, col: nc }]);
+        if (!parent.has(nextKey) && this.isWalkable(nr, nc) && !blockedByDynamic) {
+          const nextCell = { row: nr, col: nc };
+          parent.set(nextKey, currKey);
+          cellMap.set(nextKey, nextCell);
+          queue.push(nextCell);
         }
       }
     }
