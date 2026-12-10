@@ -127,6 +127,10 @@ export class GameEngine {
       this.status = "ready";
       this.lastTickTime = now;
       this.obstacles.syncTimers(now);
+      if (this.isFinishing) {
+        this.#finalizeLevelCompletion();
+        return;
+      }
       if (this.cueState === "recovering" || this.cueState === "feedback" || !this.expectedDirection) {
         this.recoveryUntil = 0;
         this.triggerNextCue();
@@ -499,14 +503,7 @@ export class GameEngine {
       this.#notify();
       this.#scheduleTimer(() => {
         if (this.status === "ready") {
-          this.#clearTimers();
-          this.status = "completed";
-          this.cueState = "completed";
-          this.celebrationTimestamp = performance.now();
-          const timeBonus = this.remainingSeconds ? this.remainingSeconds * 10 : 0;
-          this.score += 500 + timeBonus;
-          this.audio?.playWin();
-          this.completeCurrentLevel();
+          this.#finalizeLevelCompletion();
         }
       }, config.moveDurationMs + 80);
     } else {
@@ -570,6 +567,17 @@ export class GameEngine {
       celebrationTimestamp: this.celebrationTimestamp,
       scorePopEvent: this.scorePopEvent ? { ...this.scorePopEvent } : null,
     };
+  }
+
+  #finalizeLevelCompletion() {
+    this.#clearTimers();
+    this.status = "completed";
+    this.cueState = "completed";
+    this.celebrationTimestamp = performance.now();
+    const timeBonus = this.remainingSeconds ? this.remainingSeconds * 10 : 0;
+    this.score += 500 + timeBonus;
+    this.audio?.playWin();
+    this.completeCurrentLevel();
   }
 
   // Deduct at most one life per collision event via the recovering guard, then respawn safely off patrol lanes.
