@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Drum Maze — A browser-based 2D rhythm maze game." />
+  <title>Drum Maze</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151A30'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%237657D5' stroke='%23FF9566' stroke-width='4'/%3E%3Ccircle cx='25' cy='30' r='3' fill='%23FFF7E8'/%3E%3Ccircle cx='39' cy='30' r='3' fill='%23FFF7E8'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle Decorative Background (sound waves, rhythm bars & maze motif) -->
+    <div class="bg-decor" aria-hidden="true">
+      <div class="bg-maze-grid"></div>
+      <div class="bg-wave bg-wave-1"></div>
+      <div class="bg-wave bg-wave-2"></div>
+      <div class="bg-wave bg-wave-3"></div>
+      <div class="bg-rhythm-bars">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Persistent Top Bar (contextual actions managed by JS) -->
+    <header class="app-header">
+      <div class="brand-mark" aria-label="Drum Maze">
+        <span class="brand-pulse" aria-hidden="true"></span>
+        <span class="brand-title">DRUM MAZE</span>
+      </div>
+      <div class="header-actions">
+        <button
+          type="button"
+          id="btn-audio-toggle"
+          class="btn btn-ghost btn-sm"
+          aria-pressed="false"
+          title="Toggle sound"
+        >
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-Page Application Screens -->
+    <main class="screen-stage">
+      <!-- Home / Title Screen -->
+      <section
+        id="screen-home"
+        class="screen is-active"
+        data-screen="home"
+        aria-labelledby="home-heading"
+      >
+        <div class="panel hero-panel">
+          <div class="hero-emblem-wrap" aria-hidden="true">
+            <svg
+              class="hero-emblem"
+              viewBox="0 0 280 180"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- Pulsing Soundwave Rings -->
+              <circle class="emblem-wave emblem-wave-outer" cx="140" cy="90" r="80" />
+              <circle class="emblem-wave emblem-wave-inner" cx="140" cy="90" r="64" />
+
+              <!-- Outer Maze Labyrinth Frame -->
+              <rect
+                x="44"
+                y="20"
+                width="192"
+                height="140"
+                rx="22"
+                class="maze-frame-box"
+              />
+              <!-- Maze Walls -->
+              <path
+                class="maze-wall"
+                d="M66 44 H116 V64 M164 44 H214 V84 M66 44 V96 H94 M214 114 V136 H164 M66 120 V136 H118"
+              />
+              <!-- Glowing Maze Beat Path -->
+              <path
+                class="maze-beat-path"
+                d="M52 74 H82 V114 H110 M170 114 H198 V64 H228"
+              />
+              <circle class="maze-node maze-node-start" cx="52" cy="74" r="5" />
+              <circle class="maze-node maze-node-end" cx="228" cy="64" r="5" />
+
+              <!-- Center Arcade Drum -->
+              <g class="drum-body">
+                <!-- Drum Shell -->
+                <path
+                  d="M104 76 V112 C104 123 120 130 140 130 C160 130 176 123 176 112 V76 Z"
+                  class="drum-shell"
+                />
+                <!-- Zigzag Tension Lugs -->
+                <path
+                  d="M111 84 L121 120 L131 86 L140 122 L149 86 L159 120 L169 84"
+                  class="drum-lugs"
+                />
+                <!-- Drum Top Rim & Head -->
+                <ellipse cx="140" cy="76" rx="38" ry="15" class="drum-rim" />
+                <ellipse cx="140" cy="76" rx="31" ry="11" class="drum-head" />
+                <ellipse cx="140" cy="76" rx="14" ry="5" class="drum-head-pulse" />
+              </g>
+
+              <!-- Animated Drumsticks -->
+              <g class="drumstick drumstick-left">
+                <line x1="92" y1="36" x2="128" y2="70" class="stick-shaft" />
+                <circle cx="130" cy="72" r="4.5" class="stick-tip" />
+              </g>
+              <g class="drumstick drumstick-right">
+                <line x1="188" y1="36" x2="152" y2="70" class="stick-shaft" />
+                <circle cx="150" cy="72" r="4.5" class="stick-tip" />
+              </g>
+            </svg>
+          </div>
+
+          <h1 id="home-heading" class="hero-title">
+            <span class="title-drum">DRUM</span>
+            <span class="title-maze">MAZE</span>
+          </h1>
+          <p class="hero-subtitle">Follow the rhythm. Find your way.</p>
+
+          <nav class="menu-actions" aria-label="Main menu">
+            <button type="button" class="btn btn-primary btn-lg btn-arcade" data-nav="levels">
+              <span class="btn-icon" aria-hidden="true">&#9654;</span>
+              <span>PLAY</span>
+            </button>
+            <div class="menu-secondary-row">
+              <button type="button" class="btn btn-purple btn-arcade" data-nav="how-to-play">
+                HOW TO PLAY
+              </button>
+              <button type="button" class="btn btn-secondary btn-arcade" data-nav="settings">
+                SETTINGS
+              </button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Level Select Screen -->
+      <section
+        id="screen-levels"
+        class="screen"
+        data-screen="levels"
+        aria-labelledby="levels-heading"
+        hidden
+      >
+        <div class="panel panel-wide levels-panel">
+          <div class="panel-header">
+            <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="home">
+              &larr; BACK
+            </button>
+            <h2 id="levels-heading" class="panel-title">SELECT LEVEL</h2>
+            <span id="levels-progress-badge" class="badge">1 / 2 Unlocked</span>
+          </div>
+          <p class="panel-lead">
+            Pick an available level to enter the maze.
+          </p>
+          <div
+            id="levels-notice"
+            class="levels-notice"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+          <div id="levels-grid" class="levels-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Game / Canvas Screen -->
+      <section
+        id="screen-game"
+        class="screen screen-game"
+        data-screen="game"
+        aria-labelledby="game-heading"
+        hidden
+      >
+        <!-- 1. Top HUD -->
+        <header class="game-hud" aria-label="Game status and controls">
+          <div class="hud-level-group">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-hud-back"
+              data-nav="levels"
+              title="Back to Level Selection"
+              aria-label="Back to Level Selection"
+            >
+              &larr;
+            </button>
+            <span id="hud-level-num" class="hud-level-badge">LVL 1</span>
+            <h2 id="game-heading" class="hud-level-name">Level 1 – Rhythm Training</h2>
+          </div>
+
+          <div class="hud-stats-group">
+            <div id="hud-lives-box" class="hud-stat-box hud-lives-box" hidden>
+              <span class="hud-stat-label">LIVES</span>
+              <div id="hud-lives" class="hud-hearts" aria-label="Remaining lives"></div>
+            </div>
+            <div id="hud-score-box" class="hud-stat-box hud-score-box">
+              <svg class="hud-stat-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2.5 L12.3 7.2 L17.5 8 L13.7 11.7 L14.6 16.9 L10 14.4 L5.4 16.9 L6.3 11.7 L2.5 8 L7.7 7.2 Z" fill="currentColor" />
+              </svg>
+              <span class="hud-stat-label">SCORE</span>
+              <strong id="hud-score" class="hud-stat-value">0</strong>
+            </div>
+            <div id="hud-timer-box" class="hud-stat-box">
+              <svg class="hud-stat-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M10 7 V10.8 L12.6 12.4 M8 2.5 H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span id="hud-timer-label" class="hud-stat-label">TIME</span>
+              <strong id="hud-timer" class="hud-stat-value">00:00</strong>
+            </div>
+          </div>
+
+          <div class="hud-actions-group">
+            <button
+              type="button"
+              id="btn-pause"
+              class="btn btn-purple btn-sm btn-arcade"
+              aria-pressed="false"
+            >
+              PAUSE
+            </button>
+            <button
+              type="button"
+              id="hud-audio-toggle"
+              class="btn btn-ghost btn-sm"
+              data-audio-toggle="true"
+              aria-pressed="false"
+            >
+              Sound: On
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. Central Game Area (HTML5 Canvas) -->
+        <div class="canvas-frame">
+          <canvas
+            id="game-canvas"
+            aria-label="Drum Maze game canvas"
+          ></canvas>
+          <div id="game-pause-overlay" class="canvas-overlay" hidden>
+            <div class="pause-card">
+              <div class="overlay-badge overlay-badge-pause" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="5" width="4" height="14" rx="1.5" />
+                  <rect x="14" y="5" width="4" height="14" rx="1.5" />
+                </svg>
+              </div>
+              <p class="pause-title">PAUSED</p>
+              <div class="pause-actions">
+                <button type="button" id="btn-resume" class="btn btn-primary btn-sm btn-arcade">
+                  RESUME
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="levels">
+                  LEVELS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="game-complete-overlay" class="canvas-overlay" hidden>
+            <div class="pause-card complete-card">
+              <div class="overlay-badge overlay-badge-win" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.8 6.4 19.7l1.1-6.2L3 9.1l6.2-.9L12 2.5z" />
+                </svg>
+              </div>
+              <p class="pause-title complete-title">LEVEL COMPLETE!</p>
+              <p id="complete-summary" class="complete-summary">Score: 0 • Time: 00:00</p>
+              <div class="pause-actions">
+                <button type="button" id="btn-next-level" class="btn btn-primary btn-sm btn-arcade" hidden>
+                  NEXT LEVEL
+                </button>
+                <button type="button" id="btn-play-again" class="btn btn-purple btn-sm btn-arcade">
+                  PLAY AGAIN
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="levels">
+                  LEVELS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="game-failed-overlay" class="canvas-overlay" hidden>
+            <div class="pause-card failed-card">
+              <div class="overlay-badge overlay-badge-fail" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M12 9v4m0 4h.01" />
+                  <path d="M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+                </svg>
+              </div>
+              <p id="failed-title" class="pause-title failed-title">GAME OVER</p>
+              <p id="failed-reason" class="complete-summary">All 3 lives have been lost!</p>
+              <p id="failed-score" class="failed-score">Final Score: 0</p>
+              <div class="pause-actions">
+                <button type="button" id="btn-retry-level" class="btn btn-primary btn-sm btn-arcade">
+                  RETRY LEVEL 2
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="levels">
+                  BACK TO LEVELS
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Bottom Control Area -->
+        <footer id="game-bottom-bar" class="game-bottom-bar" aria-label="Drum cue and movement controls">
+          <div class="cue-indicator-card" aria-live="polite">
+            <div id="hud-cue-badge" class="cue-indicator-badge">
+              <span id="hud-cue-arrow" class="cue-indicator-arrow" aria-hidden="true">&#9835;</span>
+            </div>
+            <div class="cue-indicator-copy">
+              <span class="cue-indicator-eyebrow">CURRENT DRUM CUE</span>
+              <strong id="hud-cue-label" class="cue-indicator-text">Awaiting Cue</strong>
+            </div>
+            <div class="cue-card-actions">
+              <button
+                type="button"
+                id="btn-replay-cue"
+                class="btn btn-ghost btn-sm btn-cue-test"
+                title="Replay the current drum cue"
+              >
+                Replay Cue
+              </button>
+              <button
+                type="button"
+                id="btn-touch-toggle"
+                class="btn btn-ghost btn-sm btn-cue-test"
+                aria-pressed="false"
+                title="Toggle on-screen touch controls"
+              >
+                Touch Pad
+              </button>
+            </div>
+          </div>
+
+          <div id="game-dpad" class="dpad-compact" aria-label="Four directional controls">
+            <button
+              type="button"
+              class="dpad-btn dpad-up"
+              data-control="up"
+              aria-label="Move up"
+            >
+              &#8593;
+            </button>
+            <button
+              type="button"
+              class="dpad-btn dpad-left"
+              data-control="left"
+              aria-label="Move left"
+            >
+              &#8592;
+            </button>
+            <button
+              type="button"
+              class="dpad-btn dpad-down"
+              data-control="down"
+              aria-label="Move down"
+            >
+              &#8595;
+            </button>
+            <button
+              type="button"
+              class="dpad-btn dpad-right"
+              data-control="right"
+              aria-label="Move right"
+            >
+              &#8594;
+            </button>
+          </div>
+
+          <p id="game-instruction" class="game-instruction">
+            Listen for the drum cue and use <strong>Arrow keys</strong> or <strong>WASD</strong> to reach the glowing exit.
+          </p>
+        </footer>
+      </section>
+
+      <!-- How to Play Screen -->
+      <section
+        id="screen-how-to-play"
+        class="screen"
+        data-screen="how-to-play"
+        aria-labelledby="howto-heading"
+        hidden
+      >
+        <div class="panel panel-wide howto-panel">
+          <div class="panel-header">
+            <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="home">
+              &larr; BACK
+            </button>
+            <h2 id="howto-heading" class="panel-title">HOW TO PLAY</h2>
+            <span class="badge">Guide</span>
+          </div>
+
+          <div class="howto-grid">
+            <!-- 1. Game Objective -->
+            <article class="howto-card howto-card-wide howto-objective">
+              <div class="howto-objective-art" aria-hidden="true">
+                <svg class="howto-svg" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="6" width="84" height="60" rx="12" class="mini-maze-bg" />
+                  <path d="M18 22 H44 V42 M56 16 V34 H76 M18 50 H60" class="mini-maze-wall" />
+                  <path d="M18 34 H32 V52 H72 V24" class="mini-maze-path" />
+                  <circle cx="18" cy="34" r="5" class="mini-player" />
+                  <path d="M72 17 L75 23 L81 24 L76.5 28 L77.5 34 L72 31 L66.5 34 L67.5 28 L63 24 L69 23 Z" class="mini-exit" />
+                </svg>
+              </div>
+              <div class="howto-copy">
+                <h3 class="howto-card-title">Game Objective</h3>
+                <p class="howto-text">
+                  Navigate the maze and reach the exit by following directional drum cues.
+                </p>
+              </div>
+            </article>
+
+            <!-- 2. Understanding Drum Cues -->
+            <article class="howto-card howto-card-wide">
+              <div class="howto-card-head">
+                <h3 class="howto-card-title">Understanding Drum Cues</h3>
+                <p class="howto-text">
+                  Four distinct drum sounds represent four movement directions. Click or press a key to listen.
+                </p>
+              </div>
+              <div class="cue-grid">
+                <button type="button" class="cue-tile cue-up" data-cue="up" aria-label="Preview Up drum cue">
+                  <svg class="cue-drum-icon" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+                    <path d="M8 14 V25 C8 29 13 31 20 31 C27 31 32 29 32 25 V14 Z" fill="#7657D5" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="13" ry="5.5" fill="#FF9566" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="9" ry="3.2" fill="#FFF7E8" />
+                  </svg>
+                  <span class="cue-arrow" aria-hidden="true">&#8593;</span>
+                  <span class="cue-dir">UP</span>
+                  <span class="cue-sound">1 Low Bass Hit</span>
+                </button>
+
+                <button type="button" class="cue-tile cue-down" data-cue="down" aria-label="Preview Down drum cue">
+                  <svg class="cue-drum-icon" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+                    <path d="M8 14 V25 C8 29 13 31 20 31 C27 31 32 29 32 25 V14 Z" fill="#5439AB" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="13" ry="5.5" fill="#B0A6DB" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="9" ry="3.2" fill="#FFF7E8" />
+                  </svg>
+                  <span class="cue-arrow" aria-hidden="true">&#8595;</span>
+                  <span class="cue-dir">DOWN</span>
+                  <span class="cue-sound">1 Sharp Snare</span>
+                </button>
+
+                <button type="button" class="cue-tile cue-left" data-cue="left" aria-label="Preview Left drum cue">
+                  <svg class="cue-drum-icon" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+                    <path d="M8 14 V25 C8 29 13 31 20 31 C27 31 32 29 32 25 V14 Z" fill="#D96D3F" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="13" ry="5.5" fill="#FFAB85" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="9" ry="3.2" fill="#FFF7E8" />
+                  </svg>
+                  <span class="cue-arrow" aria-hidden="true">&#8592;</span>
+                  <span class="cue-dir">LEFT</span>
+                  <span class="cue-sound">2 Quick Low Hits</span>
+                </button>
+
+                <button type="button" class="cue-tile cue-right" data-cue="right" aria-label="Preview Right drum cue">
+                  <svg class="cue-drum-icon" viewBox="0 0 40 36" fill="none" aria-hidden="true">
+                    <path d="M8 14 V25 C8 29 13 31 20 31 C27 31 32 29 32 25 V14 Z" fill="#8C70E8" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="13" ry="5.5" fill="#FF9566" stroke="#FFF7E8" stroke-width="1.8" />
+                    <ellipse cx="20" cy="14" rx="9" ry="3.2" fill="#FFF7E8" />
+                  </svg>
+                  <span class="cue-arrow" aria-hidden="true">&#8594;</span>
+                  <span class="cue-dir">RIGHT</span>
+                  <span class="cue-sound">2 Quick Sharp Hits</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- 3. Movement Controls -->
+            <article class="howto-card">
+              <h3 class="howto-card-title">Movement Controls</h3>
+              <p class="howto-text">Arrow keys or WASD for desktop movement. Tap or press to test.</p>
+              <div class="controls-showcase" aria-label="Directional keyboard controls">
+                <div class="key-group">
+                  <div class="key-cross" aria-label="Arrow keys: Up, Left, Down, Right">
+                    <button type="button" class="keycap key-up" data-cue="up" title="Up (Arrow Up)" aria-label="Test Up arrow sound">&#8593;</button>
+                    <button type="button" class="keycap key-left" data-cue="left" title="Left (Arrow Left)" aria-label="Test Left arrow sound">&#8592;</button>
+                    <button type="button" class="keycap key-down" data-cue="down" title="Down (Arrow Down)" aria-label="Test Down arrow sound">&#8595;</button>
+                    <button type="button" class="keycap key-right" data-cue="right" title="Right (Arrow Right)" aria-label="Test Right arrow sound">&#8594;</button>
+                  </div>
+                  <span class="key-label">Arrow Keys</span>
+                </div>
+                <span class="key-or" aria-hidden="true">OR</span>
+                <div class="key-group">
+                  <div class="key-cross" aria-label="WASD keys: W up, A left, S down, D right">
+                    <button type="button" class="keycap key-up" data-cue="up" title="Up (W)" aria-label="Test W key sound">W</button>
+                    <button type="button" class="keycap key-left" data-cue="left" title="Left (A)" aria-label="Test A key sound">A</button>
+                    <button type="button" class="keycap key-down" data-cue="down" title="Down (S)" aria-label="Test S key sound">S</button>
+                    <button type="button" class="keycap key-right" data-cue="right" title="Right (D)" aria-label="Test D key sound">D</button>
+                  </div>
+                  <span class="key-label">WASD</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 4. Gameplay Rules -->
+            <article class="howto-card">
+              <h3 class="howto-card-title">Gameplay Rules</h3>
+              <ul class="rules-list">
+                <li class="rule-item">
+                  <span class="rule-icon" aria-hidden="true">&#9835;</span>
+                  <span>Follow the directional cue.</span>
+                </li>
+                <li class="rule-item">
+                  <span class="rule-icon" aria-hidden="true">&#9638;</span>
+                  <span>Avoid maze walls.</span>
+                </li>
+                <li class="rule-item">
+                  <span class="rule-icon rule-icon-warn" aria-hidden="true">&#9888;</span>
+                  <span>Avoid moving blockers in Level 2.</span>
+                </li>
+                <li class="rule-item">
+                  <span class="rule-icon rule-icon-goal" aria-hidden="true">&#9733;</span>
+                  <span>Reach the exit to complete the level.</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- 5. Level Information -->
+            <article class="howto-card howto-card-wide">
+              <h3 class="howto-card-title">Level Information</h3>
+              <div class="level-info-grid">
+                <div class="level-info-box level-info-training">
+                  <div class="level-info-head">
+                    <span class="level-info-name">Level 1</span>
+                    <span class="level-tag level-tag-training">Training Mode</span>
+                  </div>
+                  <p class="howto-text">Training mode without time pressure.</p>
+                </div>
+
+                <div class="level-info-box level-info-challenge">
+                  <div class="level-info-head">
+                    <span class="level-info-name">Level 2</span>
+                    <span class="level-tag level-tag-challenge">Challenge Mode</span>
+                  </div>
+                  <p class="howto-text">
+                    Challenge mode with moving blockers and tighter timing.
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section
+        id="screen-settings"
+        class="screen"
+        data-screen="settings"
+        aria-labelledby="settings-heading"
+        hidden
+      >
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <button type="button" class="btn btn-secondary btn-sm btn-arcade" data-nav="home">
+              &larr; BACK
+            </button>
+            <h2 id="settings-heading" class="panel-title">SETTINGS</h2>
+            <span id="settings-feedback" class="badge settings-feedback" aria-live="polite">
+              Saved
+            </span>
+          </div>
+
+          <div class="settings-list">
+            <!-- Master Sound Toggle -->
+            <div class="setting-row">
+              <div class="setting-copy">
+                <label class="setting-label" for="setting-master-sound">Master Sound</label>
+                <span class="setting-desc">Turn all game audio ON or OFF</span>
+              </div>
+              <label class="switch" for="setting-master-sound">
+                <input
+                  type="checkbox"
+                  id="setting-master-sound"
+                  class="switch-input"
+                  checked
+                />
+                <span class="switch-track" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+                <span id="setting-master-state" class="switch-state">ON</span>
+              </label>
+            </div>
+
+            <!-- Drum Cue Volume -->
+            <div class="setting-row setting-row-slider">
+              <div class="setting-slider-head">
+                <div class="setting-copy">
+                  <label class="setting-label" for="setting-cue-volume">Drum Cue Volume</label>
+                  <span class="setting-desc">Directional bass, snare &amp; double-hit cues</span>
+                </div>
+                <span id="setting-cue-value" class="setting-value">80%</span>
+              </div>
+              <input
+                type="range"
+                id="setting-cue-volume"
+                class="arcade-slider"
+                min="0"
+                max="100"
+                value="80"
+                aria-label="Drum cue volume"
+              />
+            </div>
+
+            <!-- Sound Effects Volume -->
+            <div class="setting-row setting-row-slider">
+              <div class="setting-slider-head">
+                <div class="setting-copy">
+                  <label class="setting-label" for="setting-sfx-volume">Sound Effects Volume</label>
+                  <span class="setting-desc">Menu clicks &amp; UI chimes</span>
+                </div>
+                <span id="setting-sfx-value" class="setting-value">75%</span>
+              </div>
+              <input
+                type="range"
+                id="setting-sfx-volume"
+                class="arcade-slider"
+                min="0"
+                max="100"
+                value="75"
+                aria-label="Sound effects volume"
+              />
+            </div>
+
+            <!-- Keyboard Controls Reference -->
+            <div class="setting-row setting-controls-card">
+              <div class="setting-copy">
+                <span class="setting-label">Keyboard Controls</span>
+                <span class="setting-desc">Available desktop controls</span>
+              </div>
+              <ul class="setting-keys-list">
+                <li>
+                  <span class="mini-kbd-group">
+                    <kbd class="mini-kbd">&#8593;</kbd>
+                    <kbd class="mini-kbd">&#8595;</kbd>
+                    <kbd class="mini-kbd">&#8592;</kbd>
+                    <kbd class="mini-kbd">&#8594;</kbd>
+                  </span>
+                  <span class="setting-key-desc">or</span>
+                  <span class="mini-kbd-group">
+                    <kbd class="mini-kbd">W</kbd>
+                    <kbd class="mini-kbd">A</kbd>
+                    <kbd class="mini-kbd">S</kbd>
+                    <kbd class="mini-kbd">D</kbd>
+                  </span>
+                  <span class="setting-key-action">Move / Cue Preview</span>
+                </li>
+                <li>
+                  <kbd class="mini-kbd mini-kbd-wide">Space</kbd>
+                  <span class="setting-key-action">Trigger Beat Pulse</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button
+              type="button"
+              id="btn-reset-settings"
+              class="btn btn-secondary btn-arcade btn-reset"
+            >
+              RESET SETTINGS TO DEFAULT
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
