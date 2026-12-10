@@ -1,3 +1,5 @@
+import { readStoredJson, writeStoredJson } from "./storage.js";
+
 const PROGRESSION_STORAGE_KEY = "drumMaze.progression.v1";
 
 /**
@@ -60,45 +62,36 @@ function loadProgressionState() {
     completedIds: [],
   };
 
-  try {
-    const raw = window.localStorage.getItem(PROGRESSION_STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+  const parsed = readStoredJson(PROGRESSION_STORAGE_KEY, null);
+  if (!parsed) return fallback;
 
-    const unlocked = new Set(["level-1"]);
-    if (Array.isArray(parsed.unlockedIds)) {
-      parsed.unlockedIds.forEach((id) => {
-        if (typeof id === "string") unlocked.add(id);
-      });
-    }
-
-    const completed = new Set();
-    if (Array.isArray(parsed.completedIds)) {
-      parsed.completedIds.forEach((id) => {
-        if (typeof id === "string") completed.add(id);
-      });
-    }
-
-    // Ensure Level 2 unlocks whenever Level 1 has been completed.
-    if (completed.has("level-1")) {
-      unlocked.add("level-2");
-    }
-
-    return {
-      unlockedIds: Array.from(unlocked),
-      completedIds: Array.from(completed),
-    };
-  } catch {
-    return fallback;
+  const unlocked = new Set(["level-1"]);
+  if (Array.isArray(parsed.unlockedIds)) {
+    parsed.unlockedIds.forEach((id) => {
+      if (typeof id === "string") unlocked.add(id);
+    });
   }
+
+  const completed = new Set();
+  if (Array.isArray(parsed.completedIds)) {
+    parsed.completedIds.forEach((id) => {
+      if (typeof id === "string") completed.add(id);
+    });
+  }
+
+  // Ensure Level 2 unlocks whenever Level 1 has been completed.
+  if (completed.has("level-1")) {
+    unlocked.add("level-2");
+  }
+
+  return {
+    unlockedIds: Array.from(unlocked),
+    completedIds: Array.from(completed),
+  };
 }
 
 function saveProgressionState(state) {
-  try {
-    window.localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage errors in restricted browsing contexts
-  }
+  writeStoredJson(PROGRESSION_STORAGE_KEY, state);
 }
 
 /**

@@ -1,4 +1,5 @@
 import { DIRECTION_ARROWS, VALID_DIRECTIONS } from "./constants.js";
+import { readStoredJson, writeStoredJson } from "./storage.js";
 
 const STORAGE_KEY = "drumMaze.settings.v1";
 
@@ -510,34 +511,25 @@ export class AudioEngine {
   }
 
   #loadSettings() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_AUDIO_SETTINGS };
-      const parsed = JSON.parse(raw);
-      return {
-        masterEnabled:
-          typeof parsed.masterEnabled === "boolean"
-            ? parsed.masterEnabled
-            : DEFAULT_AUDIO_SETTINGS.masterEnabled,
-        cueVolume:
-          typeof parsed.cueVolume === "number"
-            ? this.#clamp01(parsed.cueVolume)
-            : DEFAULT_AUDIO_SETTINGS.cueVolume,
-        sfxVolume:
-          typeof parsed.sfxVolume === "number"
-            ? this.#clamp01(parsed.sfxVolume)
-            : DEFAULT_AUDIO_SETTINGS.sfxVolume,
-      };
-    } catch {
-      return { ...DEFAULT_AUDIO_SETTINGS };
-    }
+    const parsed = readStoredJson(STORAGE_KEY, null);
+    if (!parsed) return { ...DEFAULT_AUDIO_SETTINGS };
+    return {
+      masterEnabled:
+        typeof parsed.masterEnabled === "boolean"
+          ? parsed.masterEnabled
+          : DEFAULT_AUDIO_SETTINGS.masterEnabled,
+      cueVolume:
+        typeof parsed.cueVolume === "number"
+          ? this.#clamp01(parsed.cueVolume)
+          : DEFAULT_AUDIO_SETTINGS.cueVolume,
+      sfxVolume:
+        typeof parsed.sfxVolume === "number"
+          ? this.#clamp01(parsed.sfxVolume)
+          : DEFAULT_AUDIO_SETTINGS.sfxVolume,
+    };
   }
 
   #saveSettings() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.getSettings()));
-    } catch {
-      // Ignore storage errors in restricted/private browsing contexts
-    }
+    writeStoredJson(STORAGE_KEY, this.getSettings());
   }
 }
