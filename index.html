@@ -195,11 +195,11 @@
           </div>
 
           <div class="hud-stats-group">
-            <div id="hud-lives-box" class="hud-stat-box hud-lives-box" hidden>
+            <div id="hud-lives-box" class="hud-stat-box hud-lives-box" aria-live="polite" hidden>
               <span class="hud-stat-label">LIVES</span>
               <div id="hud-lives" class="hud-hearts" aria-label="Remaining lives"></div>
             </div>
-            <div id="hud-score-box" class="hud-stat-box hud-score-box">
+            <div id="hud-score-box" class="hud-stat-box hud-score-box" role="status">
               <svg class="hud-stat-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M10 2.5 L12.3 7.2 L17.5 8 L13.7 11.7 L14.6 16.9 L10 14.4 L5.4 16.9 L6.3 11.7 L2.5 8 L7.7 7.2 Z" fill="currentColor" />
               </svg>
@@ -243,7 +243,7 @@
             id="game-canvas"
             aria-label="Drum Maze game canvas"
           ></canvas>
-          <div id="game-pause-overlay" class="canvas-overlay" hidden>
+          <div id="game-pause-overlay" class="canvas-overlay" role="dialog" aria-label="Game paused" hidden>
             <div class="pause-card">
               <div class="overlay-badge overlay-badge-pause" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor">
@@ -263,7 +263,7 @@
             </div>
           </div>
 
-          <div id="game-complete-overlay" class="canvas-overlay" hidden>
+          <div id="game-complete-overlay" class="canvas-overlay" role="dialog" aria-label="Level complete" hidden>
             <div class="pause-card complete-card">
               <div class="overlay-badge overlay-badge-win" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor">
@@ -286,7 +286,7 @@
             </div>
           </div>
 
-          <div id="game-failed-overlay" class="canvas-overlay" hidden>
+          <div id="game-failed-overlay" class="canvas-overlay" role="dialog" aria-label="Game over" hidden>
             <div class="pause-card failed-card">
               <div class="overlay-badge overlay-badge-fail" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
@@ -346,6 +346,7 @@
               class="dpad-btn dpad-up"
               data-control="up"
               aria-label="Move up"
+              aria-keyshortcuts="ArrowUp w"
             >
               &#8593;
             </button>
@@ -354,6 +355,7 @@
               class="dpad-btn dpad-left"
               data-control="left"
               aria-label="Move left"
+              aria-keyshortcuts="ArrowLeft a"
             >
               &#8592;
             </button>
@@ -362,6 +364,7 @@
               class="dpad-btn dpad-down"
               data-control="down"
               aria-label="Move down"
+              aria-keyshortcuts="ArrowDown s"
             >
               &#8595;
             </button>
@@ -370,6 +373,7 @@
               class="dpad-btn dpad-right"
               data-control="right"
               aria-label="Move right"
+              aria-keyshortcuts="ArrowRight d"
             >
               &#8594;
             </button>
