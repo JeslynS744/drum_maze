@@ -1,0 +1,14 @@
+# Dependencies & Node artifacts
+node_modules/
+npm-debug.log*
+
+# Vercel local deployment state
+.vercel
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
