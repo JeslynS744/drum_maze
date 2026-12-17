@@ -16,6 +16,8 @@ if (typeof globalThis.window === "undefined") {
 import { Maze, ObstacleSystem } from "../js/maze.js";
 import { Player } from "../js/player.js";
 import { GameEngine } from "../js/game.js";
+import { AudioEngine, DEFAULT_AUDIO_SETTINGS } from "../js/audio.js";
+import { completeLevel, getLevelById, isLevelUnlocked } from "../js/levels.js";
 
 test("Maze layouts expose valid BFS routes and enforce walls", () => {
   const level1 = new Maze("level-1");
@@ -106,4 +108,27 @@ test("GameEngine Level 2 3-life survival, timeout loss, and pause-during-finish"
   game.togglePause();
   assert.equal(game.getSnapshot().status, "completed");
   game.stop();
+});
+
+test("AudioEngine clamps/resets settings and levels.js manages unlocks safely", () => {
+  window.localStorage.removeItem("drumMaze.progression.v1");
+  window.localStorage.removeItem("drumMaze.settings.v1");
+
+  assert.equal(isLevelUnlocked("level-1"), true);
+  assert.equal(isLevelUnlocked("level-2"), false);
+  assert.equal(isLevelUnlocked("non-existent"), false);
+  assert.equal(getLevelById("non-existent").id, "level-1");
+
+  completeLevel("level-1");
+  assert.equal(isLevelUnlocked("level-2"), true);
+
+  const audio = new AudioEngine();
+  audio.setCueVolume(1.5);
+  audio.setSfxVolume(-0.4);
+  audio.setMasterEnabled(false);
+
+  assert.equal(audio.getCueVolume(), 1);
+  assert.equal(audio.getSfxVolume(), 0);
+  assert.equal(audio.isMasterEnabled(), false);
+  assert.deepEqual(audio.resetSettings(), DEFAULT_AUDIO_SETTINGS);
 });
