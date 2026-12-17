@@ -22,7 +22,6 @@ In **Drum Maze**, movement is driven by rhythm and listening rather than free-ro
 ```text
 drum-maze/
 ├── index.html          # Root single-page HTML document and screen/overlay markup
-├── index.html          # Root single-page HTML document and screen/overlay markup
 ├── package.json        # Native Node test script definition (zero runtime dependencies)
 ├── vercel.json         # Static site configuration for Vercel deployment
 ├── README.md           # Project documentation
