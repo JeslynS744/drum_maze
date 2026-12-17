@@ -55,6 +55,7 @@ export class UIManager {
     this.lastRenderedLives = null;
     this.lastRenderedScore = 0;
     this.lastLevelId = null;
+    this.lastActionPulseTimestamp = 0;
     this.touchPadOverride = null;
     this.lifeShakeTimer = null;
     this.scorePopTimer = null;
@@ -347,8 +348,18 @@ export class UIManager {
       this.replayCueBtn.disabled = !cueDisplay.canReplay;
     }
 
+    if (snapshot.pulseTimestamp === 0) {
+      this.lastActionPulseTimestamp = 0;
+    }
+
     const dirArrows = { up: "↑", down: "↓", left: "←", right: "→" };
-    if (snapshot.lastAction && dirArrows[snapshot.lastAction]) {
+    if (
+      snapshot.cueState === "feedback" &&
+      snapshot.lastAction &&
+      dirArrows[snapshot.lastAction] &&
+      snapshot.pulseTimestamp > this.lastActionPulseTimestamp
+    ) {
+      this.lastActionPulseTimestamp = snapshot.pulseTimestamp;
       this.#pulseGameControls(snapshot.lastAction);
     }
   }
